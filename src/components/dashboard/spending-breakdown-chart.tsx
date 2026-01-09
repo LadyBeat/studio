@@ -23,6 +23,32 @@ const COLORS: Record<string, string> = {
     'Otra': 'hsl(var(--chart-3))'
 };
 
+const RADIAN = Math.PI / 180;
+const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent, index, name }: any) => {
+  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+  const textAnchor = x > cx ? 'start' : 'end';
+
+  // Position label outside if it's the "Otra" slice to avoid overlap
+  if (name === 'Otra') {
+    const newRadius = outerRadius + 15;
+    const x_line_end = cx + newRadius * Math.cos(-midAngle * RADIAN);
+    const y_line_end = cy + newRadius * Math.sin(-midAngle * RADIAN);
+    return (
+      <text x={x_line_end} y={y_line_end} fill="hsl(var(--foreground))" textAnchor={textAnchor} dominantBaseline="central" className="text-xs">
+        {`${(percent * 100).toFixed(2)}%`}
+      </text>
+    );
+  }
+
+  return (
+    <text x={x} y={y} fill="white" textAnchor={textAnchor} dominantBaseline="central" className="text-xs font-bold">
+      {`${(percent * 100).toFixed(2)}%`}
+    </text>
+  );
+};
+
 export function SpendingBreakdownChart({ data }: { data: Requisition[] }) {
   const typeCounts = data.reduce((acc, req) => {
     acc[req.requisitionType] = (acc[req.requisitionType] || 0) + 1;
@@ -55,7 +81,15 @@ export function SpendingBreakdownChart({ data }: { data: Requisition[] }) {
         >
           <PieChart>
             <ChartTooltipContent nameKey="name" />
-            <Pie data={chartData} dataKey="value" nameKey="name" innerRadius={60}>
+            <Pie 
+              data={chartData} 
+              dataKey="value" 
+              nameKey="name" 
+              innerRadius={80} 
+              outerRadius={120}
+              labelLine={false}
+              label={renderCustomizedLabel}
+            >
                  {chartData.map((entry) => (
                     <Cell key={`cell-${entry.name}`} fill={entry.fill} />
                 ))}
