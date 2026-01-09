@@ -1,6 +1,7 @@
+
 "use client";
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, LabelList } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, LabelList, Cell } from "recharts";
 import {
   Card,
   CardContent,
