@@ -33,7 +33,7 @@ export function CriticalRequisitionsTable({ data }: { data: Requisition[] }) {
     .filter(req => req.delays.totalDelay > 3 && req.status === 'Pendiente de OC');
 
   return (
-    <Card className="col-span-1 md:col-span-2">
+    <Card>
       <CardHeader>
         <CardTitle>Requisiciones Críticas</CardTitle>
       </CardHeader>

@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/card";
 import {
   ChartContainer,
-  ChartTooltip,
   ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
@@ -55,7 +54,7 @@ export function SpendingBreakdownChart({ data }: { data: Requisition[] }) {
           className="mx-auto aspect-square max-h-[300px]"
         >
           <PieChart>
-            <ChartTooltip content={<ChartTooltipContent nameKey="name" />} />
+            <ChartTooltipContent nameKey="name" />
             <Pie data={chartData} dataKey="value" nameKey="name" innerRadius={60}>
                  {chartData.map((entry) => (
                     <Cell key={`cell-${entry.name}`} fill={entry.fill} />

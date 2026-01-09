@@ -62,10 +62,10 @@ export function DashboardClient({ initialData, users, branches }: DashboardClien
         </div>
         <div className="grid gap-4 md:gap-8 md:grid-cols-3">
           <CycleTimeChart data={filteredData} />
+          <TopUsersChart data={filteredData} />
           <SpendingBreakdownChart data={filteredData} />
         </div>
-        <div className="grid gap-4 md:gap-8 md:grid-cols-3">
-            <TopUsersChart data={filteredData} />
+        <div className="grid gap-4 md:gap-8">
             <CriticalRequisitionsTable data={filteredData} />
         </div>
       </main>
