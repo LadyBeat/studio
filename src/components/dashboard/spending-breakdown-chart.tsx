@@ -16,10 +16,11 @@ import {
   ChartLegendContent,
 } from "@/components/ui/chart";
 import type { Requisition } from "@/lib/data";
+import React from 'react';
 
 const COLORS: Record<string, string> = {
-    'Mensual': 'hsl(var(--chart-1))',
-    'Directa': 'hsl(var(--chart-2))',
+    'Gasto Mensual (Plan)': 'hsl(var(--chart-1))',
+    'Directa (No plan)': 'hsl(var(--chart-2))',
     'Otra': 'hsl(var(--chart-3))'
 };
 
@@ -30,42 +31,50 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, per
   const y = cy + radius * Math.sin(-midAngle * RADIAN);
   const textAnchor = x > cx ? 'start' : 'end';
 
-  // Position label outside if it's the "Otra" slice to avoid overlap
-  if (name === 'Otra') {
-    const newRadius = outerRadius + 15;
-    const x_line_end = cx + newRadius * Math.cos(-midAngle * RADIAN);
-    const y_line_end = cy + newRadius * Math.sin(-midAngle * RADIAN);
-    return (
-      <text x={x_line_end} y={y_line_end} fill="hsl(var(--foreground))" textAnchor={textAnchor} dominantBaseline="central" className="text-xs">
-        {`${(percent * 100).toFixed(2)}%`}
-      </text>
-    );
-  }
+  if (percent < 0.05) return null;
 
   return (
     <text x={x} y={y} fill="white" textAnchor={textAnchor} dominantBaseline="central" className="text-xs font-bold">
-      {`${(percent * 100).toFixed(2)}%`}
+      {`${(percent * 100).toFixed(0)}%`}
     </text>
   );
 };
 
+const labelMapping: Record<string, string> = {
+    'Mensual': 'Gasto Mensual (Plan)',
+    'Directa': 'Directa (No plan)',
+    'Otra': 'Otra'
+};
+
+
 export function SpendingBreakdownChart({ data }: { data: Requisition[] }) {
+  const [isMounted, setIsMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+  
   const typeCounts = data.reduce((acc, req) => {
-    acc[req.requisitionType] = (acc[req.requisitionType] || 0) + 1;
+    const mappedType = labelMapping[req.requisitionType] || req.requisitionType;
+    acc[mappedType] = (acc[mappedType] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
 
   const chartData = Object.entries(typeCounts).map(([name, value]) => ({
     name,
     value,
-    fill: COLORS[name as keyof typeof COLORS] || 'hsl(var(--muted))',
+    fill: COLORS[name] || 'hsl(var(--muted))',
   }));
 
   const chartConfig = {
     value: {
       label: "Requisiciones",
     },
-    ...Object.fromEntries(Object.keys(typeCounts).map(type => [type, { label: type, color: COLORS[type] }]))
+    ...Object.fromEntries(chartData.map(d => [d.name, { label: d.name, color: d.fill }]))
   };
 
   return (
@@ -85,8 +94,8 @@ export function SpendingBreakdownChart({ data }: { data: Requisition[] }) {
               data={chartData} 
               dataKey="value" 
               nameKey="name" 
-              innerRadius={80} 
-              outerRadius={120}
+              innerRadius={60} 
+              outerRadius={100}
               labelLine={false}
               label={renderCustomizedLabel}
             >
