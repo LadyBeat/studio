@@ -48,25 +48,6 @@ const labelMapping: Record<string, string> = {
 
 
 export function SpendingBreakdownChart({ data }: { data: Requisition[] }) {
-    const [isMounted, setIsMounted] = React.useState(false);
-
-    React.useEffect(() => {
-        setIsMounted(true);
-    }, []);
-
-    if (!isMounted) {
-        return (
-            <Card className="col-span-1 flex flex-col">
-              <CardHeader>
-                <CardTitle>Tipo de Gasto</CardTitle>
-                <CardDescription>Distribución de requisiciones por tipo.</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-1 flex items-center justify-center pb-0">
-                {/* Placeholder for chart */}
-              </CardContent>
-            </Card>
-        );
-    }
   
   const typeCounts = data.reduce((acc, req) => {
     const mappedType = labelMapping[req.requisitionType] || req.requisitionType;
@@ -123,3 +104,4 @@ export function SpendingBreakdownChart({ data }: { data: Requisition[] }) {
     </Card>
   );
 }
+
